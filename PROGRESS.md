@@ -93,5 +93,18 @@ Last Updated: 2026-11-19
 
 ---
 
+### Phase 7: Production Hardening (In Progress)
+
+#### Workstream 7.1: SPK Hybrid Score Scale Normalization - Completed (2026-11-19)
+- **New `kosera-spk/src/lib/ai/hybrid-scoring.ts`** (pure, DB-free): `normalizeProfileMatchingScore` (Kusrini `[0..5]` -> `[0..100]`), `normalizeSemanticScore`, `normalizeHybridWeights` (zero-sum safe), `computeHybridScore`, `toUnitScore`.
+- **`src/lib/ai/hybrid.ts`:** `hybridScore` and `hybridDetails.profileMatchingScore` are now on `0-100` in both `hybrid` and `profile-matching-only` modes; `matchingScore` stays raw `0-5` for existing UI consumers. Guest fallback preferences are built before SQL filtering, so guests now get `availableRooms > 0` filtering.
+- **`src/lib/ai/chat.ts`:** LLM `<tool_response>` scores for `getHybridRecommendations` are converted to the `0-1` scale used by SFT v1 training data (previously PM `1-5`, semantic `0-100`, mixed hybrid). Card `similarityScore` is `0-1`, consistent with `semanticSearch` cards.
+- **`KoseraChatWidget.tsx`:** removed the `<= 5` heuristic from `normalizeSpkScore` (hybrid scores are always `0-100` now).
+- **Tests:** `ai-module.test.ts` now imports production helpers (previously reimplemented) and adds PM normalization, weight, 70/30 scale-consistency, and unit-score tests; `ai-chat.test.ts` asserts the `0-1` LLM payload. `npm run typecheck` (`0` errors), `eslint` (`0` issues), `npm run test:unit` (`9` files, `134/134` passing).
+- **Live check (local PostgreSQL + embedding service, user 26, query "kos murah ada wifi dekat kampus"):** the ranking is now driven by PM (top results PM `84/100`, semantic `39-56`). Guest results contain `0` kos with no available rooms.
+- **Observation (not a scale bug, out of 7.1 scope):** `maxDistanceKm` is a soft penalty only (`locationScore = 1`, i.e. 1/3 of the core factor). Distant kos with perfect price/rating/facilities (PM `4.2`) can outrank nearby kos missing a required facility (PM `3.0-3.2`).
+
+---
+
 - **Upcoming Work (Next Session):**
   - Follow [HANDOFF.md](HANDOFF.md) and [docs/PHASE7_PLAN.md](docs/PHASE7_PLAN.md) to execute Phase 7 (Workstreams 7.1-7.4): SPK `hybrid.ts` 1-5 -> 0-100 scale fix, merged `safetensors`/`GGUF Q4_K_M` export + OpenAI-compatible provider switch, automatic `reindexKos` hooks on kos CRUD, and anonymized `chat_feedback` logging for `sft_v2`.
