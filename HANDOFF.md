@@ -1,7 +1,7 @@
-# Session Handoff: Kosera SPK AI Service (Phases 1-6 Completed -> Phase 7 Next)
+# Session Handoff: Kosera SPK AI Service (Phases 1-7 Completed)
 
 Last Updated: 2026-11-19
-Status: **Phases 1-6 Completed and Live-Verified End-to-End**. Ready to execute **Phase 7** (`docs/PHASE7_PLAN.md`).
+Status: **Phases 1-7 Completed and Verified**. All 4 Phase 7 workstreams (`7.1` SPK scale normalization, `7.2` OpenAI-compatible provider + model export notebook/recipes, `7.3` automated embedding re-indexing on CRUD, `7.4` anonymized chat feedback + SFT v2 exporter) are implemented and unit-tested (`10` test files, `149/149` passing).
 
 ---
 
@@ -29,6 +29,7 @@ Status: **Phases 1-6 Completed and Live-Verified End-to-End**. Ready to execute 
 | **Phase 4** | Completed | 4-bit QLoRA fine-tuning (`r=16`, `lora_alpha=32`, 2 epochs / 160 steps, `lr=1e-4`, response-only loss masking) on Colab Pro A100-80GB (`10.95` min). Train loss `0.7335 -> 0.0089`, Eval loss `0.3059 -> 0.0108`. Adapter saved at `outputs-phase-4/lora_adapter/` (`155 MB`). |
 | **Phase 5** | Completed | Verified via standard HF `transformers` + `peft.PeftModel` (`outputs-phase-5-hf/`): on 97 held-out probes, QLoRA improved Overall Pass `72.16% -> 91.75%` (`+19.59%`), Filter Acc `88.21% -> 96.23%` (`100%` on all semantic filters; only 8 `limit` diffs), Grounded Answers `84.62% -> 100%`, Empty Honesty `71.43% -> 100%`, Refusal `100%`, `0` token glitches. On 25 unseen OOD prompts: `100%` tool validity, `100%` hallucination-free (`92.31% -> 100%`), `95.56%` filter acc. |
 | **Phase 6** | Completed | Built Colab GPU FastAPI SSE server (`server/chat_app.py`), Colab launcher + Cloudflare tunnel notebook (`notebooks/phase6_serve_colab.ipynb`), Next.js `/api/chat` 2-round agentic gateway (`kosera-spk/src/app/api/chat/route.ts`), and polished floating chat UI (`KoseraChatWidget.tsx` + `ChatMarkdown.tsx`). Live end-to-end verified on Colab `NVIDIA L4` (`bfloat16`, merged LoRA) + local PostgreSQL across 4 live tests (slang search, SPK hybrid, empty honesty, SSE refusal). |
+| **Phase 7** | Completed | **7.1:** Normalized Kusrini `1-5` PM score to `0-100` in `hybrid.ts` + `hybrid-scoring.ts` and aligned LLM `<tool_response>` scores to `0-1` SFT schema. **7.2:** Added `LLM_PROVIDER=openai-compatible` (`vLLM`/`Ollama`) adapter in `chat.ts`, `notebooks/phase7_export_model.ipynb` (`merged_bf16` + `GGUF Q4_K_M`), and `deploy/` recipes. **7.3:** Added non-blocking `scheduleKosReindex()` (`after()`) across kos `POST`/`PUT`/`restore` routes. **7.4:** Added `chat_feedback` table (`0010_add_chat_feedback.sql`), `POST /api/chat/feedback`, UI feedback buttons, and `scripts/export_feedback_to_sft.py`. |
 
 ---
 

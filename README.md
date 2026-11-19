@@ -17,13 +17,19 @@ kosera-ai-service/
 │   ├── system_prompt.txt                    # Shared Kosera SPK assistant system prompt
 │   └── tool_schemas.json                    # Function schemas (semanticSearch, getHybridRecommendations)
 ├── datasets/
-│   └── sft_v1/                              # Phase 3 SFT JSONL splits (train: 640, val: 55, test: 55)
+│   ├── sft_v1/                              # Phase 3 SFT JSONL splits (train: 640, val: 55, test: 55)
+│   └── sft_v2/                              # Phase 7.4 exported chat feedback review queue (generated on demand)
+├── deploy/
+│   ├── README.md                            # Persistent serving instructions (vLLM, Ollama, Colab FastAPI)
+│   ├── Modelfile.template                   # Ollama Modelfile template for kosera-qwen2.5-7b-q4_k_m.gguf
+│   └── vllm_launch.sh                       # vLLM OpenAI-compatible server launcher with Hermes tool parser
 ├── notebooks/
 │   ├── phase2_llm_baseline_comparison.ipynb # Colab Pro notebook: Qwen2.5-7B-Instruct vs Sailor2-8B-Chat
 │   ├── phase2_sailor2_only.ipynb            # Standalone fair re-run notebook for Sailor2-8B-Chat
 │   ├── phase4_qlora_training.ipynb          # Colab Pro 4-bit QLoRA fine-tuning (Unsloth + trl SFTTrainer)
 │   ├── phase5_evaluation.ipynb              # Colab Pro Pre- vs Post-Training eval (HF + PEFT on 97 probes + 25 OOD)
-│   └── phase6_serve_colab.ipynb             # Colab Pro GPU FastAPI /chat launcher + Cloudflare Quick Tunnel
+│   ├── phase6_serve_colab.ipynb             # Colab Pro GPU FastAPI /chat launcher + Cloudflare Quick Tunnel
+│   └── phase7_export_model.ipynb            # Colab Pro bfloat16 LoRA merge + llama.cpp GGUF Q4_K_M exporter
 ├── outputs-phase-2/                         # Completed Phase 2 baseline outputs and comparison reports
 ├── outputs-phase-4/                         # Completed Phase 4 QLoRA adapter (155 MB), metrics, and loss curve
 ├── outputs-phase-5/                         # Initial Unsloth inference audit outputs (superseded)
@@ -34,6 +40,7 @@ kosera-ai-service/
 └── scripts/
     ├── evaluate_baseline.py                 # Automated scoring for tool-call validity, filters, and groundedness
     ├── evaluate_phase5.py                   # Held-out 97-probe Base vs LoRA evaluator
+    ├── export_feedback_to_sft.py            # Phase 7.4 PostgreSQL chat_feedback -> SFT v2 JSONL exporter
     ├── generate_sft_dataset.py              # Phase 3 SFT dataset generator (real + synthetic kos)
     └── validate_sft_dataset.py              # Schema, leakage, SPK math, and groundedness validator
 ```

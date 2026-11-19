@@ -93,7 +93,7 @@ Last Updated: 2026-11-19
 
 ---
 
-### Phase 7: Production Hardening (In Progress)
+### Phase 7: Production Hardening & Persistent Serving (Completed — 2026-11-19)
 
 #### Workstream 7.1: SPK Hybrid Score Scale Normalization - Completed (2026-11-19)
 - **New `kosera-spk/src/lib/ai/hybrid-scoring.ts`** (pure, DB-free): `normalizeProfileMatchingScore` (Kusrini `[0..5]` -> `[0..100]`), `normalizeSemanticScore`, `normalizeHybridWeights` (zero-sum safe), `computeHybridScore`, `toUnitScore`.
@@ -125,7 +125,18 @@ Last Updated: 2026-11-19
   - Created `scripts/export_feedback_to_sft.py` to export `chat_feedback` rows from PostgreSQL into an SFT v2 JSONL review queue (`datasets/sft_v2/feedback_review_queue.jsonl`) pre-populated with `configs/system_prompt.txt`.
 - **Verification:** Added 3 unit tests in `tests/unit/ai-chat.test.ts` (`10` files, `147/147` passing), `npm run typecheck` (`0` errors), `eslint` (`0` issues), and verified live DB export via `export_feedback_to_sft.py`.
 
+#### Workstream 7.2: Model Merge, Quantization & Persistent Serving - Completed (2026-11-19)
+- **OpenAI-Compatible Provider Adapter (`kosera-spk/src/lib/ai/chat.ts` & `src/lib/ai/index.ts`):**
+  - Added `LLM_PROVIDER` switch supporting `colab-fastapi` (default, Phase 6 FastAPI `/chat` SSE server) and `openai-compatible` (`vLLM`, `Ollama /v1/chat/completions`, `llama-server`, or any OpenAI-compatible gateway configured via `LLM_SERVICE_URL`, `LLM_MODEL_NAME`, and `LLM_API_KEY`).
+  - Added `streamOpenAICompatibleChat()` that streams `/v1/chat/completions` with `KOSERA_TOOL_SCHEMAS`, parses both structured OpenAI `delta.tool_calls` (e.g. `vLLM --tool-call-parser hermes`) and raw Qwen2.5 `<tool_call>` XML in `delta.content` (e.g. `Ollama`) while suppressing raw `<tool_call>` tags from user token streams.
+  - Extended `checkLLMHealth()` to probe `/v1/models` (with `/health` fallback) when `LLM_PROVIDER=openai-compatible`.
+  - Preserved 100% identical `POST /api/chat` SSE output contract (`status`, `cards`, `token`, `done`, `error`).
+- **Colab Export Notebook & Deployment Recipes (`kosera-ai-service`):**
+  - Created `notebooks/phase7_export_model.ipynb` (merges `Qwen/Qwen2.5-7B-Instruct` + `outputs-phase-4/lora_adapter` in `bfloat16` via standard HF `transformers` + `peft.PeftModel`, runs a 2-step post-merge sanity check, converts to `GGUF Q4_K_M` via `llama.cpp`, writes `outputs-phase-7/gguf/Modelfile`, and includes an optional private HF Hub upload cell).
+  - Created `deploy/vllm_launch.sh`, `deploy/Modelfile.template`, and `deploy/README.md`.
+- **Verification (`kosera-spk`):** Added 2 unit tests in `tests/unit/ai-chat.test.ts` covering both structured OpenAI `delta.tool_calls` and raw XML `<tool_call>` suppression under `LLM_PROVIDER=openai-compatible`. `npm run typecheck` (`0` errors), `eslint` (`0` issues), and `npm run test:unit` (`10` files, `149/149` passing).
+
 ---
 
-- **Upcoming Work (Next Session):**
-  - Follow [HANDOFF.md](HANDOFF.md) and [docs/PHASE7_PLAN.md](docs/PHASE7_PLAN.md) to execute Phase 7 (Workstreams 7.1-7.4): SPK `hybrid.ts` 1-5 -> 0-100 scale fix, merged `safetensors`/`GGUF Q4_K_M` export + OpenAI-compatible provider switch, automatic `reindexKos` hooks on kos CRUD, and anonymized `chat_feedback` logging for `sft_v2`.
+- **Next Optional Action (Colab Pro GPU):**
+  - Open `notebooks/phase7_export_model.ipynb` on Google Colab Pro (`L4` or `A100`) to generate `outputs-phase-7/merged_bf16/` and `outputs-phase-7/gguf/kosera-qwen2.5-7b-q4_k_m.gguf` on Google Drive (or push to a private HuggingFace Hub repository).
