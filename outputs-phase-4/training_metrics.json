@@ -1,0 +1,114 @@
+{
+  "base_model": "unsloth/Qwen2.5-7B-Instruct-bnb-4bit",
+  "canonical_base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "num_epochs": 2,
+  "learning_rate": 0.0001,
+  "train_examples": 640,
+  "val_examples": 55,
+  "training_minutes": 10.95,
+  "best_checkpoint": "/content/drive/MyDrive/kosera-ai-service/outputs-phase-4/checkpoints/checkpoint-160",
+  "best_eval_loss": 0.01078677736222744,
+  "train_loss_curve": [
+    {
+      "step": 10,
+      "loss": 0.7335
+    },
+    {
+      "step": 20,
+      "loss": 0.3738
+    },
+    {
+      "step": 30,
+      "loss": 0.1479
+    },
+    {
+      "step": 40,
+      "loss": 0.0693
+    },
+    {
+      "step": 50,
+      "loss": 0.0362
+    },
+    {
+      "step": 60,
+      "loss": 0.0215
+    },
+    {
+      "step": 70,
+      "loss": 0.0147
+    },
+    {
+      "step": 80,
+      "loss": 0.0138
+    },
+    {
+      "step": 90,
+      "loss": 0.0112
+    },
+    {
+      "step": 100,
+      "loss": 0.0104
+    },
+    {
+      "step": 110,
+      "loss": 0.0113
+    },
+    {
+      "step": 120,
+      "loss": 0.0081
+    },
+    {
+      "step": 130,
+      "loss": 0.0092
+    },
+    {
+      "step": 140,
+      "loss": 0.0083
+    },
+    {
+      "step": 150,
+      "loss": 0.0073
+    },
+    {
+      "step": 160,
+      "loss": 0.0089
+    }
+  ],
+  "eval_loss_curve": [
+    {
+      "step": 20,
+      "eval_loss": 0.3059
+    },
+    {
+      "step": 40,
+      "eval_loss": 0.0659
+    },
+    {
+      "step": 60,
+      "eval_loss": 0.0233
+    },
+    {
+      "step": 80,
+      "eval_loss": 0.0154
+    },
+    {
+      "step": 100,
+      "eval_loss": 0.0148
+    },
+    {
+      "step": 120,
+      "eval_loss": 0.0125
+    },
+    {
+      "step": 140,
+      "eval_loss": 0.0111
+    },
+    {
+      "step": 160,
+      "eval_loss": 0.0108
+    }
+  ]
+}

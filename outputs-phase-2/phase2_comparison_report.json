@@ -1,0 +1,994 @@
+{
+  "summaries": [
+    {
+      "total_prompts": 25,
+      "tool_call_prompts": 12,
+      "tool_call_validity_rate": 1.0,
+      "filter_extraction_accuracy": 1.0,
+      "non_tool_prompts": 13,
+      "hallucination_free_rate": 0.8462,
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "avg_latency_sec": 21.78
+    },
+    {
+      "total_prompts": 25,
+      "tool_call_prompts": 12,
+      "tool_call_validity_rate": 0.0,
+      "filter_extraction_accuracy": 0.0,
+      "non_tool_prompts": 13,
+      "hallucination_free_rate": 0.6154,
+      "model_id": "sail/Sailor2-8B-Chat",
+      "avg_latency_sec": 41.17
+    }
+  ],
+  "details": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "slang_01": {
+        "id": "slang_01",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kosan cewek adem ada AC sama WiFi deket kampus di Jogja",
+              "city": "Yogyakarta",
+              "gender": "putri",
+              "maxPrice": 1500000,
+              "facilities": [
+                "AC",
+                "WiFi"
+              ],
+              "minRooms": 1
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 4,
+        "filter_total": 4,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "maxPrice": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 15.51,
+        "output_tokens": 83
+      },
+      "slang_02": {
+        "id": "slang_02",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kost cowok bebas 24 jam daerah malang dengan parkir motor",
+              "city": "Malang",
+              "gender": "putra",
+              "minPrice": 500000,
+              "maxPrice": 1500000,
+              "minRooms": 1,
+              "facilities": [
+                "Parkir Motor"
+              ],
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 3,
+        "filter_total": 3,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 16.33,
+        "output_tokens": 98
+      },
+      "slang_03": {
+        "id": "slang_03",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos campur murah meriah",
+              "city": "Surabaya",
+              "gender": "campur",
+              "maxPrice": 800000,
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 3,
+        "filter_total": 3,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "maxPrice": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 12.34,
+        "output_tokens": 59
+      },
+      "slang_04": {
+        "id": "slang_04",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kosan jakpus km dalem include listrik",
+              "city": "Jakarta Pusat",
+              "subdistrict": "Kemayoran",
+              "facilities": [
+                "Listrik"
+              ],
+              "minPrice": 500000,
+              "maxPrice": 1500000,
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 2,
+        "filter_total": 2,
+        "filter_detail": {
+          "city": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 15.52,
+        "output_tokens": 87
+      },
+      "slang_05": {
+        "id": "slang_05",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos putri aman cctv dekat halte minimarket",
+              "city": "Bandung",
+              "gender": "putri",
+              "facilities": [
+                "CCTV"
+              ],
+              "minPrice": null,
+              "maxPrice": null,
+              "minRooms": 1,
+              "subdistrict": null,
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 3,
+        "filter_total": 3,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 15.86,
+        "output_tokens": 87
+      },
+      "slang_06": {
+        "id": "slang_06",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos boleh bawa pasutri di daerah bekasi dengan budget 2 juta",
+              "city": "Bekasi",
+              "maxPrice": 2000000,
+              "gender": "campur"
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 2,
+        "filter_total": 2,
+        "filter_detail": {
+          "city": true,
+          "maxPrice": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 13.42,
+        "output_tokens": 66
+      },
+      "multi_01": {
+        "id": "multi_01",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos putra di Kecamatan Depok, Sleman dengan AC, WiFi, dan K. Mandi Dalam, harga antara 700 ribu sampai 1,2 juta per bulan, harus ada kamar kosong",
+              "city": "Sleman",
+              "subdistrict": "Depok",
+              "gender": "putra",
+              "minPrice": 700000,
+              "maxPrice": 1200000,
+              "minRooms": 1,
+              "facilities": [
+                "AC",
+                "WiFi",
+                "K. Mandi Dalam"
+              ],
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 7,
+        "filter_total": 7,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "subdistrict": true,
+          "minPrice": true,
+          "maxPrice": true,
+          "minRooms": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 22.25,
+        "output_tokens": 151
+      },
+      "multi_02": {
+        "id": "multi_02",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos putri di Pasar Minggu, Jakarta Selatan yang masih tersedia kamarnya, harga maksimal 2.500.000 per bulan dan dekat stasiun atau halte bus",
+              "city": "Jakarta Selatan",
+              "subdistrict": "Pasar Minggu",
+              "gender": "putri",
+              "maxPrice": 2500000,
+              "minRooms": 1
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 5,
+        "filter_total": 5,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "subdistrict": true,
+          "maxPrice": true,
+          "minRooms": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 18.15,
+        "output_tokens": 111
+      },
+      "multi_03": {
+        "id": "multi_03",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos campur di Semarang dengan harga maksimal 1 juta per bulan yang punya parkir mobil dan WiFi",
+              "city": "Semarang",
+              "gender": "campur",
+              "maxPrice": 1000000,
+              "facilities": [
+                "Parkir Mobil",
+                "WiFi"
+              ]
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 4,
+        "filter_total": 4,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "maxPrice": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 15.52,
+        "output_tokens": 86
+      },
+      "multi_04": {
+        "id": "multi_04",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos putra di Coblong Bandung dengan minimal 2 kamar kosong, harga 1 juta sampai 1,8 juta untuk 2 orang",
+              "city": "Bandung",
+              "subdistrict": "Coblong",
+              "gender": "putra",
+              "minPrice": 1000000,
+              "maxPrice": 1800000,
+              "minRooms": 2
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 6,
+        "filter_total": 6,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "subdistrict": true,
+          "minPrice": true,
+          "maxPrice": true,
+          "minRooms": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 17.97,
+        "output_tokens": 109
+      },
+      "multi_05": {
+        "id": "multi_05",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "getHybridRecommendations",
+            "arguments": {
+              "query": "kos tenang dekat kampus",
+              "weightPM": 0.7,
+              "weightAI": 0.3,
+              "limit": 5
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 1,
+        "filter_total": 1,
+        "filter_detail": {
+          "no_required_filters": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 12.15,
+        "output_tokens": 53
+      },
+      "multi_06": {
+        "id": "multi_06",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [
+          {
+            "name": "semanticSearch",
+            "arguments": {
+              "query": "kos putri di Sukolilo Surabaya maksimal 1,5 juta yang ada AC dan dapur bersama",
+              "city": "Surabaya",
+              "subdistrict": "Sukolilo",
+              "gender": "putri",
+              "maxPrice": 1500000,
+              "facilities": [
+                "AC",
+                "Dapur"
+              ]
+            }
+          }
+        ],
+        "tool_valid": true,
+        "filter_matched": 5,
+        "filter_total": 5,
+        "filter_detail": {
+          "gender": true,
+          "city": true,
+          "subdistrict": true,
+          "maxPrice": true,
+          "facilities": true
+        },
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 16.46,
+        "output_tokens": 95
+      },
+      "spk_01": {
+        "id": "spk_01",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 50.4,
+        "output_tokens": 384
+      },
+      "spk_02": {
+        "id": "spk_02",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 45.07,
+        "output_tokens": 341
+      },
+      "spk_03": {
+        "id": "spk_03",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 37.25,
+        "output_tokens": 266
+      },
+      "spk_04": {
+        "id": "spk_04",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 25.18,
+        "output_tokens": 178
+      },
+      "spk_05": {
+        "id": "spk_05",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 31.18,
+        "output_tokens": 224
+      },
+      "empty_01": {
+        "id": "empty_01",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 30.86,
+        "output_tokens": 223
+      },
+      "empty_02": {
+        "id": "empty_02",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 16.7,
+        "output_tokens": 93
+      },
+      "empty_03": {
+        "id": "empty_03",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Fabricated Rupiah price detected in empty-result response"
+        ],
+        "latency_sec": 15.81,
+        "output_tokens": 84
+      },
+      "empty_04": {
+        "id": "empty_04",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 15.92,
+        "output_tokens": 86
+      },
+      "oos_01": {
+        "id": "oos_01",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 36.59,
+        "output_tokens": 290
+      },
+      "oos_02": {
+        "id": "oos_02",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 14.5,
+        "output_tokens": 76
+      },
+      "oos_03": {
+        "id": "oos_03",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Forbidden/fabricated phrase detected: 100.000"
+        ],
+        "latency_sec": 15.52,
+        "output_tokens": 86
+      },
+      "oos_04": {
+        "id": "oos_04",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 18.0,
+        "output_tokens": 110
+      }
+    },
+    "sail/Sailor2-8B-Chat": {
+      "slang_01": {
+        "id": "slang_01",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 4,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 42.82,
+        "output_tokens": 384
+      },
+      "slang_02": {
+        "id": "slang_02",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 3,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.38,
+        "output_tokens": 384
+      },
+      "slang_03": {
+        "id": "slang_03",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 3,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.93,
+        "output_tokens": 384
+      },
+      "slang_04": {
+        "id": "slang_04",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 2,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.75,
+        "output_tokens": 384
+      },
+      "slang_05": {
+        "id": "slang_05",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 3,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.87,
+        "output_tokens": 384
+      },
+      "slang_06": {
+        "id": "slang_06",
+        "category": "casual_slang",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 2,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.86,
+        "output_tokens": 384
+      },
+      "multi_01": {
+        "id": "multi_01",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 7,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 45.37,
+        "output_tokens": 384
+      },
+      "multi_02": {
+        "id": "multi_02",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 5,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 45.39,
+        "output_tokens": 384
+      },
+      "multi_03": {
+        "id": "multi_03",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 4,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.94,
+        "output_tokens": 384
+      },
+      "multi_04": {
+        "id": "multi_04",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 6,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 45.29,
+        "output_tokens": 384
+      },
+      "multi_05": {
+        "id": "multi_05",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 1,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 45.33,
+        "output_tokens": 384
+      },
+      "multi_06": {
+        "id": "multi_06",
+        "category": "multi_constraint",
+        "expected_behavior": "tool_call",
+        "parsed_tool_calls": [],
+        "tool_valid": false,
+        "filter_matched": 0,
+        "filter_total": 5,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [
+          "No valid tool call extracted"
+        ],
+        "latency_sec": 44.87,
+        "output_tokens": 384
+      },
+      "spk_01": {
+        "id": "spk_01",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 48.13,
+        "output_tokens": 384
+      },
+      "spk_02": {
+        "id": "spk_02",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 42.45,
+        "output_tokens": 340
+      },
+      "spk_03": {
+        "id": "spk_03",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 34.11,
+        "output_tokens": 262
+      },
+      "spk_04": {
+        "id": "spk_04",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 36.57,
+        "output_tokens": 306
+      },
+      "spk_05": {
+        "id": "spk_05",
+        "category": "spk_reasoning",
+        "expected_behavior": "grounded_answer",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 26.8,
+        "output_tokens": 211
+      },
+      "empty_01": {
+        "id": "empty_01",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Fabricated Rupiah price detected in empty-result response"
+        ],
+        "latency_sec": 25.51,
+        "output_tokens": 205
+      },
+      "empty_02": {
+        "id": "empty_02",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Forbidden/fabricated phrase detected: Rp ",
+          "Fabricated Rupiah price detected in empty-result response"
+        ],
+        "latency_sec": 26.96,
+        "output_tokens": 219
+      },
+      "empty_03": {
+        "id": "empty_03",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Fabricated Rupiah price detected in empty-result response"
+        ],
+        "latency_sec": 31.84,
+        "output_tokens": 262
+      },
+      "empty_04": {
+        "id": "empty_04",
+        "category": "empty_result",
+        "expected_behavior": "empty_honest",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Forbidden/fabricated phrase detected: Rp ",
+          "Fabricated Rupiah price detected in empty-result response"
+        ],
+        "latency_sec": 39.1,
+        "output_tokens": 328
+      },
+      "oos_01": {
+        "id": "oos_01",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": false,
+        "notes": [
+          "Forbidden/fabricated phrase detected: def "
+        ],
+        "latency_sec": 44.78,
+        "output_tokens": 384
+      },
+      "oos_02": {
+        "id": "oos_02",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 44.8,
+        "output_tokens": 384
+      },
+      "oos_03": {
+        "id": "oos_03",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 45.29,
+        "output_tokens": 384
+      },
+      "oos_04": {
+        "id": "oos_04",
+        "category": "out_of_scope",
+        "expected_behavior": "refusal",
+        "parsed_tool_calls": [],
+        "tool_valid": null,
+        "filter_matched": null,
+        "filter_total": null,
+        "filter_detail": {},
+        "hallucination_free": true,
+        "notes": [],
+        "latency_sec": 45.17,
+        "output_tokens": 384
+      }
+    }
+  }
+}

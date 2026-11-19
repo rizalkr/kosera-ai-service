@@ -1,0 +1,82 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "semanticSearch",
+      "description": "Search kos listings using natural language semantic similarity combined with structured SQL filters (city, subdistrict, gender, price range, room availability, and facilities).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language search query describing desired kos atmosphere, nearby landmarks, or preferences in Indonesian."
+          },
+          "city": {
+            "type": "string",
+            "description": "City or regency name, e.g. 'Sleman', 'Jakarta Selatan', 'Jakarta Pusat', 'Surabaya', 'Bandung', 'Malang', 'Semarang'."
+          },
+          "subdistrict": {
+            "type": "string",
+            "description": "Kecamatan / subdistrict name, e.g. 'Depok', 'Lowokwaru', 'Pasar Minggu', 'Coblong'."
+          },
+          "gender": {
+            "type": "string",
+            "enum": ["putra", "putri", "campur"],
+            "description": "Allowed resident gender type."
+          },
+          "minPrice": {
+            "type": "integer",
+            "description": "Minimum monthly rent price in IDR (e.g. 500000)."
+          },
+          "maxPrice": {
+            "type": "integer",
+            "description": "Maximum monthly rent price in IDR (e.g. 1500000)."
+          },
+          "minRooms": {
+            "type": "integer",
+            "description": "Minimum available rooms required (set to 1 when user asks for available/empty rooms)."
+          },
+          "facilities": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of requested facilities such as 'AC', 'WiFi', 'K. Mandi Dalam', 'Parkir Motor', 'Parkir Mobil', 'CCTV', 'Dapur'."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return (default 5, max 20)."
+          }
+        },
+        "required": ["query"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "getHybridRecommendations",
+      "description": "Run Kosera SPK hybrid ranking combining Profile Matching (70% default weight across price, location, facilities, rating) and AI semantic similarity (30% default weight) based on the user's saved preferences.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional natural language preference description to combine with Profile Matching."
+          },
+          "weightPM": {
+            "type": "number",
+            "description": "Weight for Profile Matching score (0 to 1, default 0.7)."
+          },
+          "weightAI": {
+            "type": "number",
+            "description": "Weight for AI semantic similarity score (0 to 1, default 0.3)."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of ranked recommendations to return (default 5)."
+          }
+        },
+        "required": []
+      }
+    }
+  }
+]
