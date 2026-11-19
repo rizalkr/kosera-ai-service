@@ -10,7 +10,8 @@ kosera-ai-service/
 ├── PROGRESS.md                              # Live phase status, verified metrics, and next steps
 ├── docs/
 │   ├── ROADMAP.md                           # 7-phase architecture and implementation roadmap
-│   └── PHASE7_PLAN.md                       # Detailed Phase 7 implementation plan (Workstreams 7.1-7.4)
+│   ├── PHASE7_PLAN.md                       # Detailed Phase 7 implementation plan (Workstreams 7.1-7.4)
+│   └── SETUP_GUIDE.md                       # End-to-end App + AI setup guide (Offline, Hybrid, Online)
 ├── benchmarks/
 │   └── phase2_prompts.jsonl                 # 25 Indonesian prompts for zero-shot baseline evaluation
 ├── configs/
@@ -45,7 +46,7 @@ kosera-ai-service/
     └── validate_sft_dataset.py              # Schema, leakage, SPK math, and groundedness validator
 ```
 
-See [PROGRESS.md](PROGRESS.md) for current milestone status and [docs/ROADMAP.md](docs/ROADMAP.md) for the full roadmap.
+See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for the complete end-to-end installation and usage guide (**Offline**, **Hybrid**, and **Online** modes), [PROGRESS.md](PROGRESS.md) for current milestone status, and [docs/ROADMAP.md](docs/ROADMAP.md) for the full roadmap.
 
 ## Phase 2: Running the Baseline Comparison on Google Colab Pro
 
