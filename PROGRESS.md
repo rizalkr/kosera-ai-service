@@ -104,6 +104,16 @@ Last Updated: 2026-11-19
 - **Live check (local PostgreSQL + embedding service, user 26, query "kos murah ada wifi dekat kampus"):** the ranking is now driven by PM (top results PM `84/100`, semantic `39-56`). Guest results contain `0` kos with no available rooms.
 - **Observation (not a scale bug, out of 7.1 scope):** `maxDistanceKm` is a soft penalty only (`locationScore = 1`, i.e. 1/3 of the core factor). Distant kos with perfect price/rating/facilities (PM `4.2`) can outrank nearby kos missing a required facility (PM `3.0-3.2`).
 
+#### Workstream 7.3: Automated Embedding Re-Indexing on Kos CRUD - Completed (2026-11-19)
+- **Audited Kos CRUD Routes (`kosera-spk/src/app/api/`):**
+  - `src/app/api/kos/route.ts` (`POST`) — creates `posts` + `kos` rows.
+  - `src/app/api/kos/[id]/route.ts` (`PUT`) — updates `kos` + `posts` rows (used by both Seller and Admin edit flows).
+  - `src/app/api/admin/kos/[id]/restore/route.ts` (`PATCH`) — restores archived `kos` + `posts` rows.
+  - Note: `src/app/api/seller/kos/[id]/route.ts` only implements `GET`, and `src/app/api/admin/kos/[id]/route.ts` only implements `DELETE` (soft-delete archive).
+- **Non-Blocking Scheduler (`src/lib/ai/indexer.ts` + `src/lib/ai/index.ts`):**
+  - Added `runKosReindexSafely(kosId, reason)` and `scheduleKosReindex(kosId, reason)` using Next.js 15 `after()` from `next/server` (with automatic fire-and-forget fallback outside request scope) so CRUD latency is unaffected and offline embedding service errors never fail `200` CRUD responses.
+- **Tests (`tests/unit/ai-reindex.test.ts`):** 10 unit tests covering `scheduleKosReindex`, `runKosReindexSafely`, `POST /api/kos`, `PUT /api/kos/[id]` (including `403` rejection), and `PATCH /api/admin/kos/[id]/restore`. `npm run typecheck` (`0` errors), `eslint` (`0` issues), `npm run test:unit` (`10` files, `144/144` passing).
+
 ---
 
 - **Upcoming Work (Next Session):**
