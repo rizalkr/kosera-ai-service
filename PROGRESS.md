@@ -114,6 +114,17 @@ Last Updated: 2026-11-19
   - Added `runKosReindexSafely(kosId, reason)` and `scheduleKosReindex(kosId, reason)` using Next.js 15 `after()` from `next/server` (with automatic fire-and-forget fallback outside request scope) so CRUD latency is unaffected and offline embedding service errors never fail `200` CRUD responses.
 - **Tests (`tests/unit/ai-reindex.test.ts`):** 10 unit tests covering `scheduleKosReindex`, `runKosReindexSafely`, `POST /api/kos`, `PUT /api/kos/[id]` (including `403` rejection), and `PATCH /api/admin/kos/[id]/restore`. `npm run typecheck` (`0` errors), `eslint` (`0` issues), `npm run test:unit` (`10` files, `144/144` passing).
 
+#### Workstream 7.4: Anonymized Chat Feedback & SFT v2 Pipeline - Completed (2026-11-19)
+- **Database Schema & Migration (`kosera-spk`):**
+  - Added `chatFeedback` (`chat_feedback`) table and types in `src/db/schema.ts`.
+  - Created and applied `migrations/0010_add_chat_feedback.sql` to local PostgreSQL (`id`, `session_hash`, `user_prompt`, `assistant_response`, `tools_used`, `rating`, `comment`, `created_at` + indexes).
+- **Feedback API & Chat UI (`kosera-spk`):**
+  - Created `src/app/api/chat/feedback/route.ts` (`POST /api/chat/feedback`) with Zod payload validation, 64-char SHA-256 `computeAnonymizedSessionHash`, and per-session rate limiting (`20` req/min).
+  - Updated `src/components/features/chat/KoseraChatWidget.tsx` to track `userPrompt` and `toolsUsed` per assistant message and render inline SVG "Membantu" / "Kurang tepat" feedback buttons beneath completed responses.
+- **SFT v2 Export Script (`kosera-ai-service`):**
+  - Created `scripts/export_feedback_to_sft.py` to export `chat_feedback` rows from PostgreSQL into an SFT v2 JSONL review queue (`datasets/sft_v2/feedback_review_queue.jsonl`) pre-populated with `configs/system_prompt.txt`.
+- **Verification:** Added 3 unit tests in `tests/unit/ai-chat.test.ts` (`10` files, `147/147` passing), `npm run typecheck` (`0` errors), `eslint` (`0` issues), and verified live DB export via `export_feedback_to_sft.py`.
+
 ---
 
 - **Upcoming Work (Next Session):**
