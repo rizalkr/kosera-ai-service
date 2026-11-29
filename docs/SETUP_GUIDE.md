@@ -250,7 +250,7 @@ docker run -d -p 8000:8000 \
 
 Choose either **Serverless Scale-to-Zero on Modal.com** or a **Dedicated GPU VM**:
 
-- **Option 1 — Modal.com Serverless GPU (Recommended for `$30/mo` Starter Credit):** Deploy [`deploy/modal_vllm.py`](../deploy/modal_vllm.py) on an NVIDIA `L4` (24 GB VRAM) with `modal deploy deploy/modal_vllm.py` (`scaledown_window=180s`). See [`deploy/README.md`](../deploy/README.md) for full upload/merge, secret setup, and `curl` verification commands.
+- **Option 1 — Modal.com Serverless GPU (Recommended for `$30/mo` Starter Credit):** Deploy [`deploy/modal_vllm.py`](../deploy/modal_vllm.py) on an NVIDIA `L4` (24 GB VRAM) serving a shared cached `Qwen/Qwen2.5-7B-Instruct` base model with Multi-LoRA (`--enable-lora`, no merge step required) and `scaledown_window=180s` via `modal deploy deploy/modal_vllm.py`. See [`deploy/README.md`](../deploy/README.md) for volume upload, secret setup, base model pre-caching, and `curl` verification commands.
 - **Option 2 — Dedicated GPU Instance (RunPod / AWS `g5.xlarge` A10G / GCP `g2-standard-4` L4):**
   1. Export the merged `bfloat16` model (`outputs-phase-7/merged_bf16/`) using `notebooks/phase7_export_model.ipynb` (and optionally push it to a private HuggingFace Hub repository via **Cell 6**).
   2. Clone `kosera-ai-service`, install `vllm>=0.6.3`, and run `deploy/vllm_launch.sh`:

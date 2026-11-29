@@ -6,7 +6,7 @@ This folder provides production deployment recipes for serving the merged **`Qwe
 
 ## Option A1: Serverless Scale-to-Zero GPU on Modal.com (`$30/mo` Starter Credit)
 
-Best for low-to-medium production traffic and 24/7 availability without paying for idle GPU time. `deploy/modal_vllm.py` serves the merged `bfloat16` model on an **NVIDIA L4 (24 GB VRAM)** with `scaledown_window=180s` (3 minutes), persistent Modal Volumes (`kosera-models`, `kosera-hf-cache`, `kosera-vllm-cache`), and `--enforce-eager` for faster cold starts.
+Best for low-to-medium production traffic and 24/7 availability without paying for idle GPU time, as well as sharing one **`Qwen/Qwen2.5-7B-Instruct`** base model across multiple QLoRA projects. `deploy/modal_vllm.py` serves `Qwen/Qwen2.5-7B-Instruct` in `bfloat16` on an **NVIDIA L4 (24 GB VRAM)** with `scaledown_window=180s` (3 minutes), persistent Modal Volumes (`kosera-models`, `kosera-hf-cache`, `kosera-vllm-cache`), `--enable-lora` Multi-LoRA routing, and `--enforce-eager` for faster cold starts.
 
 ### 1. Install Modal CLI and Authenticate
 
@@ -15,18 +15,19 @@ pip install modal
 modal setup
 ```
 
-### 2. Upload Phase 4 LoRA Adapter and Merge on Modal GPU
+### 2. Create Volume and Upload Phase 4 LoRA Adapter
 
-Upload `outputs-phase-4/lora_adapter/` directly into the persistent `kosera-models` volume, then run the one-time `merge_adapter` job to merge it with `Qwen/Qwen2.5-7B-Instruct` in `bfloat16` inside Modal:
+Create the shared `kosera-models` volume and upload `outputs-phase-4/lora_adapter/` into `/adapters/kosera-qwen2.5-7b` (no merge step required):
 
 ```bash
-modal volume put kosera-models outputs-phase-4/lora_adapter /lora_adapter
-modal run deploy/modal_vllm.py::merge_adapter
+modal volume create kosera-models
+modal volume put kosera-models outputs-phase-4/lora_adapter /adapters/kosera-qwen2.5-7b
+modal volume ls kosera-models /adapters/kosera-qwen2.5-7b
 ```
 
-*(Alternative: if you already uploaded `merged_bf16` to a private Hugging Face Hub repository via `notebooks/phase7_export_model.ipynb` Cell 6, skip the volume upload/merge and instead include `HF_MODEL_ID=<username>/<repo>` and `HF_TOKEN=<hf_token>` inside `kosera-llm-secret` in Step 3.)*
-
 ### 3. Create the Required Modal Secret
+
+Create `kosera-llm-secret` before running any `modal run` or `modal deploy` command (Modal hydrates all app functions, including `serve()`, on invocation):
 
 ```bash
 LLM_API_KEY=$(openssl rand -hex 24)
@@ -34,7 +35,15 @@ echo "Generated LLM_API_KEY: $LLM_API_KEY"
 modal secret create kosera-llm-secret LLM_API_KEY="$LLM_API_KEY"
 ```
 
-### 4. Deploy the vLLM Endpoint
+### 4. Pre-Cache the Shared Base Model (CPU-Only, One-Time)
+
+Download `Qwen/Qwen2.5-7B-Instruct` into the persistent `kosera-hf-cache` volume on CPU so GPU cold starts do not wait on Hugging Face downloads:
+
+```bash
+modal run deploy/modal_vllm.py::cache_base_model
+```
+
+### 5. Deploy the Multi-LoRA vLLM Endpoint
 
 ```bash
 modal deploy deploy/modal_vllm.py
@@ -43,9 +52,9 @@ modal deploy deploy/modal_vllm.py
 Modal will print your permanent HTTPS URL, for example:
 `https://<your-workspace>--kosera-vllm-serve.modal.run`
 
-Optional deploy-time overrides: `KOSERA_MODAL_GPU` (default `L4`), `KOSERA_SCALEDOWN_SECONDS` (default `180`), `KOSERA_FAST_BOOT` (default `true`), `KOSERA_MAX_MODEL_LEN` (default `4096`).
+Optional deploy-time overrides: `MODAL_APP_NAME` (default `kosera-vllm`), `KOSERA_BASE_MODEL_ID` (default `Qwen/Qwen2.5-7B-Instruct`), `KOSERA_MODAL_GPU` (default `L4`), `KOSERA_SCALEDOWN_SECONDS` (default `180`), `KOSERA_FAST_BOOT` (default `true`), `KOSERA_MAX_MODEL_LEN` (default `4096`), `KOSERA_MAX_LORAS` (default `4`), `KOSERA_MAX_LORA_RANK` (default `32`).
 
-### 5. Configure `kosera-spk/.env.local` and Smoke Test
+### 6. Configure `kosera-spk/.env.local` and Smoke Test
 
 ```env
 AI_SERVICE_URL=http://localhost:8000
@@ -71,6 +80,17 @@ curl -s https://<your-workspace>--kosera-vllm-serve.modal.run/v1/chat/completion
     "messages": [{"role": "user", "content": "Halo Kosera!"}]
   }' | jq .
 ```
+
+### Adding Additional QLoRA Projects (Multi-LoRA)
+
+Any new project fine-tuned on **`Qwen/Qwen2.5-7B-Instruct`** can share this exact same base model and GPU endpoint:
+
+```bash
+modal volume put kosera-models /path/to/lora_adapter /adapters/<project-name>
+modal deploy deploy/modal_vllm.py
+```
+
+Each application hits the same `LLM_SERVICE_URL` and `LLM_API_KEY`, selecting its own adapter by setting `"model": "<project-name>"` (valid characters: `A-Za-z0-9._-`).
 
 > **Scale-to-Zero Cost & Health-Check Notice (`kosera-spk`):**
 > `kosera-spk` calls `/api/ai/health` on page load (`useAIServiceStatus` refreshes every `60000 ms`, and `KoseraChatWidget` checks on mount/open). Setting `LLM_SKIP_HEALTH_PROBE=true` in `kosera-spk/.env.local` causes `/api/ai/health` to return `standby` (`AI Siap` in the chat widget) without probing `/v1/models`, preventing background browser tabs from resetting Modal's `scaledown_window` and burning idle GPU credits. Modal then wakes automatically only when a user sends a real chat message to `/api/chat`.

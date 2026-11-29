@@ -1,19 +1,21 @@
-"""Serverless vLLM deployment and LoRA merge helper for Kosera SPK on Modal.com.
+"""Serverless shared-base Multi-LoRA vLLM deployment for Kosera SPK on Modal.com.
 
-Serves the merged Qwen2.5-7B-Instruct + Phase 4 QLoRA model on an NVIDIA L4
-GPU (24 GB VRAM) using vLLM's OpenAI-compatible HTTP server with Hermes tool
-calling and scale-to-zero enabled.
+Serves a single cached Qwen/Qwen2.5-7B-Instruct base model in bfloat16 on an
+NVIDIA L4 GPU (24 GB VRAM) using vLLM's OpenAI-compatible HTTP server with
+Hermes tool calling, scale-to-zero, and dynamic Multi-LoRA adapter discovery
+under /models/adapters/<adapter-name>.
 """
 
+import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
 import modal
 
-APP_NAME = "kosera-vllm"
-BASE_MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
-SERVED_MODEL_NAME = "kosera-qwen2.5-7b"
+APP_NAME = os.environ.get("MODAL_APP_NAME", "kosera-vllm")
+BASE_MODEL_ID = os.environ.get("KOSERA_BASE_MODEL_ID", "Qwen/Qwen2.5-7B-Instruct")
 VLLM_PORT = 8000
 MINUTES = 60
 
@@ -22,11 +24,13 @@ SCALEDOWN_WINDOW = int(os.environ.get("KOSERA_SCALEDOWN_SECONDS", str(3 * MINUTE
 FAST_BOOT = os.environ.get("KOSERA_FAST_BOOT", "true").strip().lower() in ("1", "true", "yes")
 MAX_MODEL_LEN = int(os.environ.get("KOSERA_MAX_MODEL_LEN", "4096"))
 GPU_MEMORY_UTILIZATION = float(os.environ.get("KOSERA_GPU_MEMORY_UTILIZATION", "0.90"))
+DEFAULT_MAX_LORAS = int(os.environ.get("KOSERA_MAX_LORAS", "4"))
+DEFAULT_MAX_LORA_RANK = int(os.environ.get("KOSERA_MAX_LORA_RANK", "32"))
 
 MODELS_MOUNT = "/models"
-ADAPTER_DIR = "/models/lora_adapter"
-MERGED_DIR = "/models/merged_bf16"
+ADAPTERS_DIR = "/models/adapters"
 SECRET_NAME = "kosera-llm-secret"
+ADAPTER_NAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 
 app = modal.App(APP_NAME)
 
@@ -34,18 +38,9 @@ model_vol = modal.Volume.from_name("kosera-models", create_if_missing=True)
 hf_cache_vol = modal.Volume.from_name("kosera-hf-cache", create_if_missing=True)
 vllm_cache_vol = modal.Volume.from_name("kosera-vllm-cache", create_if_missing=True)
 
-merge_image = (
+hf_image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install(
-        "torch>=2.5.0",
-        "transformers>=4.46.0",
-        "peft>=0.14.0",
-        "accelerate>=1.0.0",
-        "safetensors>=0.4.5",
-        "huggingface_hub[hf_transfer]>=0.26.0",
-        "sentencepiece>=0.2.0",
-        "protobuf>=4.25.0",
-    )
+    .pip_install("huggingface_hub[hf_transfer]>=0.26.0")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
 
@@ -59,77 +54,56 @@ vllm_image = (
 )
 
 
+def _discover_lora_adapters(adapters_root: Path) -> tuple[list[tuple[str, Path]], int]:
+    """Scan adapters_root for valid PEFT LoRA directories and return (adapters, max_rank)."""
+    max_rank = DEFAULT_MAX_LORA_RANK
+    adapters: list[tuple[str, Path]] = []
+
+    if not adapters_root.is_dir():
+        return adapters, max_rank
+
+    for child in sorted(adapters_root.iterdir(), key=lambda p: p.name):
+        if not child.is_dir():
+            continue
+        if not ADAPTER_NAME_PATTERN.match(child.name):
+            print(f"Warning: skipping adapter directory with unsupported name: {child.name}")
+            continue
+        config_path = child / "adapter_config.json"
+        if not config_path.is_file():
+            print(f"Warning: skipping {child} (missing adapter_config.json)")
+            continue
+
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            rank = config.get("r")
+            if isinstance(rank, int) and not isinstance(rank, bool) and rank > 0:
+                max_rank = max(max_rank, rank)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: failed to read {config_path}: {exc}")
+
+        adapters.append((child.name, child))
+
+    return adapters, max_rank
+
+
 @app.function(
-    image=merge_image,
-    gpu=GPU_TYPE,
+    image=hf_image,
     timeout=30 * MINUTES,
     volumes={
-        MODELS_MOUNT: model_vol,
         "/root/.cache/huggingface": hf_cache_vol,
     },
 )
-def merge_adapter(force: bool = False) -> None:
-    """Merge the uploaded Phase 4 QLoRA adapter into bfloat16 base weights."""
-    import json
-    import shutil
+def cache_base_model() -> None:
+    """Pre-download and commit the shared base model snapshot to hf_cache_vol."""
     import time
 
-    import torch
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
-    model_vol.reload()
-
-    adapter_dir = Path(ADAPTER_DIR)
-    merged_dir = Path(MERGED_DIR)
-
-    if (merged_dir / "config.json").exists() and not force:
-        print(f"Merged model already exists at {merged_dir}. Pass --force to rebuild.")
-        return
-
-    if not (adapter_dir / "adapter_config.json").exists():
-        raise FileNotFoundError(
-            f"Missing LoRA adapter at {adapter_dir}. Upload it first with: "
-            "modal volume put kosera-models outputs-phase-4/lora_adapter /lora_adapter"
-        )
+    from huggingface_hub import snapshot_download
 
     t0 = time.time()
-    print(f"Loading base model {BASE_MODEL_ID} in bfloat16...")
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_ID, trust_remote_code=True)
-    base_model = AutoModelForCausalLM.from_pretrained(
-        BASE_MODEL_ID,
-        torch_dtype=torch.bfloat16,
-        device_map="auto",
-        trust_remote_code=True,
-    )
-
-    print(f"Attaching and merging adapter from {adapter_dir}...")
-    peft_model = PeftModel.from_pretrained(base_model, str(adapter_dir))
-    merged_model = peft_model.merge_and_unload()
-    merged_model.eval()
-
-    merged_dir.mkdir(parents=True, exist_ok=True)
-    print(f"Saving merged bfloat16 weights to {merged_dir}...")
-    merged_model.save_pretrained(str(merged_dir), safe_serialization=True, max_shard_size="4GB")
-    tokenizer.save_pretrained(str(merged_dir))
-
-    adapter_template = adapter_dir / "chat_template.jinja"
-    target_template = merged_dir / "chat_template.jinja"
-    if adapter_template.exists():
-        shutil.copy2(adapter_template, target_template)
-    elif getattr(tokenizer, "chat_template", None):
-        template_text = (
-            tokenizer.chat_template
-            if isinstance(tokenizer.chat_template, str)
-            else json.dumps(tokenizer.chat_template)
-        )
-        target_template.write_text(template_text, encoding="utf-8")
-
-    model_vol.commit()
+    print(f"Pre-caching base model '{BASE_MODEL_ID}' into /root/.cache/huggingface...")
+    local_path = snapshot_download(repo_id=BASE_MODEL_ID)
     hf_cache_vol.commit()
-
-    saved_files = sorted(p.name for p in merged_dir.iterdir())
-    print(f"Merge complete in {time.time() - t0:.1f}s. Files ({len(saved_files)}): {saved_files}")
+    print(f"Cached '{BASE_MODEL_ID}' at {local_path} in {time.time() - t0:.1f}s.")
 
 
 @app.function(
@@ -147,8 +121,9 @@ def merge_adapter(force: bool = False) -> None:
 @modal.concurrent(max_inputs=16)
 @modal.web_server(port=VLLM_PORT, startup_timeout=10 * MINUTES)
 def serve() -> None:
-    """Start the OpenAI-compatible vLLM HTTP server on Modal."""
+    """Start the OpenAI-compatible Multi-LoRA vLLM HTTP server on Modal."""
     model_vol.reload()
+    hf_cache_vol.reload()
 
     api_key = os.environ.get("LLM_API_KEY", "").strip()
     if not api_key:
@@ -157,24 +132,14 @@ def serve() -> None:
             "Create it with: modal secret create kosera-llm-secret LLM_API_KEY=<secret>"
         )
 
-    hf_model_id = os.environ.get("HF_MODEL_ID", "").strip()
-    if hf_model_id:
-        model_target = hf_model_id
-    elif (Path(MERGED_DIR) / "config.json").exists():
-        model_target = MERGED_DIR
-    else:
-        raise RuntimeError(
-            f"No merged model found at {MERGED_DIR} and HF_MODEL_ID is not set. "
-            "Run `modal run deploy/modal_vllm.py::merge_adapter` after uploading "
-            "`outputs-phase-4/lora_adapter`, or set HF_MODEL_ID in `kosera-llm-secret`."
-        )
+    adapters, max_rank = _discover_lora_adapters(Path(ADAPTERS_DIR))
 
     cmd = [
         "vllm",
         "serve",
-        model_target,
+        BASE_MODEL_ID,
         "--served-model-name",
-        SERVED_MODEL_NAME,
+        BASE_MODEL_ID,
         "--host",
         "0.0.0.0",
         "--port",
@@ -191,9 +156,31 @@ def serve() -> None:
         "--api-key",
         api_key,
     ]
+
+    if adapters:
+        max_loras = max(DEFAULT_MAX_LORAS, len(adapters))
+        cmd.extend([
+            "--enable-lora",
+            "--max-loras",
+            str(max_loras),
+            "--max-lora-rank",
+            str(max_rank),
+            "--lora-modules",
+        ])
+        cmd.extend(f"{name}={path}" for name, path in adapters)
+    else:
+        print(
+            f"Warning: no LoRA adapters found under {ADAPTERS_DIR}. "
+            f"Serving base model '{BASE_MODEL_ID}' only."
+        )
+
     if FAST_BOOT:
         cmd.append("--enforce-eager")
 
-    redacted = cmd[:-1] + ["***"] if not FAST_BOOT else cmd[:-2] + ["***", "--enforce-eager"]
-    print(f"Starting vLLM server for '{model_target}': {' '.join(redacted)}")
+    redacted = list(cmd)
+    redacted[redacted.index("--api-key") + 1] = "***"
+    print(
+        f"Starting vLLM server for '{BASE_MODEL_ID}' "
+        f"({len(adapters)} adapter(s)): {' '.join(redacted)}"
+    )
     subprocess.Popen(cmd)
