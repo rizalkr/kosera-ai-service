@@ -246,11 +246,14 @@ docker run -d -p 8000:8000 \
   kosera-embedding-service
 ```
 
-### Step 6.3: Persistent Cloud GPU `vLLM` Server (`LLM_SERVICE_URL`)
+### Step 6.3: Cloud GPU `vLLM` Server (`LLM_SERVICE_URL`)
 
-1. Export the merged `bfloat16` model (`outputs-phase-7/merged_bf16/`) using `notebooks/phase7_export_model.ipynb` (and optionally push it to a private HuggingFace Hub repository via **Cell 6**).
-2. Provision a GPU instance with `>= 20 GB VRAM` (e.g., RunPod, Modal, AWS `g5.xlarge` A10G, or GCP `g2-standard-4` L4).
-3. Clone `kosera-ai-service`, install `vllm>=0.6.3`, and run `deploy/vllm_launch.sh`:
+Choose either **Serverless Scale-to-Zero on Modal.com** or a **Dedicated GPU VM**:
+
+- **Option 1 — Modal.com Serverless GPU (Recommended for `$30/mo` Starter Credit):** Deploy [`deploy/modal_vllm.py`](../deploy/modal_vllm.py) on an NVIDIA `L4` (24 GB VRAM) with `modal deploy deploy/modal_vllm.py` (`scaledown_window=180s`). See [`deploy/README.md`](../deploy/README.md) for full upload/merge, secret setup, and `curl` verification commands.
+- **Option 2 — Dedicated GPU Instance (RunPod / AWS `g5.xlarge` A10G / GCP `g2-standard-4` L4):**
+  1. Export the merged `bfloat16` model (`outputs-phase-7/merged_bf16/`) using `notebooks/phase7_export_model.ipynb` (and optionally push it to a private HuggingFace Hub repository via **Cell 6**).
+  2. Clone `kosera-ai-service`, install `vllm>=0.6.3`, and run `deploy/vllm_launch.sh`:
 
 ```bash
 pip install "vllm>=0.6.3"
@@ -263,7 +266,7 @@ PORT=8001 \
 ./deploy/vllm_launch.sh
 ```
 
-*(Note: `vllm_launch.sh` automatically enables `--enable-auto-tool-choice --tool-call-parser hermes`, which natively parses Qwen2.5 `<tool_call>` outputs into OpenAI `delta.tool_calls` chunks).*
+*(Note: Both `deploy/modal_vllm.py` and `deploy/vllm_launch.sh` enable `--enable-auto-tool-choice --tool-call-parser hermes`, which natively parses Qwen2.5 `<tool_call>` outputs into OpenAI `delta.tool_calls` chunks).*
 
 ### Step 6.4: Production Next.js Environment Variables
 
@@ -359,3 +362,5 @@ python3 scripts/export_feedback_to_sft.py --rating down
    - Always run `pip uninstall -y torchao` after installing `peft` on Colab (already included in Cell 2 of both `phase6_serve_colab.ipynb` and `phase7_export_model.ipynb`).
 4. **Semantic search returns 0 results on a fresh database:**
    - Ensure the CPU embedding service on port `8000` is running (`curl http://localhost:8000/health`) and run `npm run ai:index` inside `kosera-spk`.
+5. **Modal.com vLLM shows `AI Offline` on first load or stays warm unexpectedly:**
+   - Set `LLM_SKIP_HEALTH_PROBE=true` in `kosera-spk/.env.local` when hosting on Modal.com. Otherwise, background `/api/ai/health` polling (`useAIServiceStatus` every 60s) keeps resetting Modal's `scaledown_window` (`180s`) and cold-start wakeups exceed `checkLLMHealth()`'s `6000 ms` timeout. With `LLM_SKIP_HEALTH_PROBE=true`, the widget displays `AI Siap` (`standby`) and Modal only wakes on real `POST /api/chat` requests (~20-45s on the first cold turn).
